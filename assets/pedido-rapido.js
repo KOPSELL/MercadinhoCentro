@@ -38,6 +38,28 @@
   ].map(([id,emoji,title]) => `<button type="button" data-pick="${id}"><span aria-hidden="true">${emoji}</span>${title}</button>`).join('');
   const headerMobileSearch = document.querySelector('.mobile-search');
   if (headerMobileSearch) headerMobileSearch.after(categoryStrip);
+  categoryStrip.addEventListener('click', e => {
+    const btn = e.target.closest('[data-pick]');
+    if (!btn) return;
+    categoryStrip.querySelectorAll('[data-pick]').forEach(el => {
+      const isSelected = el === btn;
+      el.classList.toggle('selected', isSelected);
+      el.setAttribute('aria-pressed', String(isSelected));
+    });
+  });
+  categoryStrip.querySelector('[data-pick="all"]')?.classList.add('selected');
+  categoryStrip.querySelector('[data-pick="all"]')?.setAttribute('aria-pressed', 'true');
+  document.addEventListener('click', e => {
+    const filter = e.target.closest('[data-filter]');
+    if (!filter) return;
+    const selected = filter.dataset.filter;
+    categoryStrip.querySelectorAll('[data-pick]').forEach(el => {
+      const match = el.dataset.pick === selected;
+      el.classList.toggle('selected', match);
+      el.setAttribute('aria-pressed', String(match));
+    });
+  });
+
   const catalog = byId('catalogo');
   if (byId('categorias') && catalog) byId('categorias').after(catalog);
 
