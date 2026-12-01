@@ -38,6 +38,7 @@
     @media(max-width:380px){.hero h1{font-size:43px}.brand-text{font-size:13px}.product-art{height:152px}.card-actions{flex-direction:column}.plus-btn,.detail-btn{height:27px}.category-card strong{font-size:9px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.reveal{opacity:1;transform:none}}
   </style>
+  <link rel="stylesheet" href="assets/pedido-rapido.css">
 </head>
 <body>
   <div class="topline"><div class="container"><span>✦ MERCADINHO DO CENTRO — SUA CONVENIÊNCIA EM UM SÓ LUGAR</span><span>CATÁLOGO DEMONSTRATIVO • PREÇOS ILUSTRATIVOS</span></div></div>
@@ -156,6 +157,8 @@
     const safeLoad=(key,fallback)=>{try{const val=JSON.parse(localStorage.getItem(key));return val===null?fallback:val}catch(e){return fallback}};
     const initialData=safeLoad(LS,null);
     let products=Array.isArray(initialData?.products)?initialData.products:examples;
+    // IDs dos exemplos permanecem estáveis para preservar o carrinho entre visitas.
+    if(!initialData)try{localStorage.setItem(LS,JSON.stringify({products,store:defaultStore}))}catch(e){}
     let store=initialData?.store && typeof initialData.store==='object'?{...defaultStore,...initialData.store}:defaultStore;
     let cart=safeLoad(LS_CART,{});if(!cart || typeof cart!=='object'||Array.isArray(cart))cart={};
     let age=localStorage.getItem(LS_AGE)||'';
@@ -248,5 +251,6 @@
     if(!age)setTimeout(openAge,520);
   })();
   </script>
+  <script src="assets/pedido-rapido.js" defer></script>
 </body>
 </html>
