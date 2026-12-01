@@ -53,11 +53,11 @@ const list=available.filter(p=>(currentCat==='destaques'||p.category===currentCa
 el('catalogGrid').innerHTML=list.map(card).join('')||'<div class="empty">Nenhum produto encontrado.</div>';
 el('catalogTitle').textContent=currentCat==='destaques'?'Todos os produtos':cats.find(c=>c[0]===currentCat)?.[1]||'Produtos';
 el('catalogMeta').textContent=list.length+' produtos ilustrativos';
-const n=count();el('headerCount').hidden=n===0;el('headerCount').textContent=n;el('stickyCount').textContent=n;el('stickyTotal').textContent=cash.format(subtotal());el('stickyBag').classList.toggle('show',n>0);}
+const n=count();el('headerCount').hidden=n===0;el('headerCount').textContent=n;el('stickyCount').textContent=n;el('stickyTotal').textContent=cash.format(subtotal());el('stickyBag').classList.toggle('show',n>0);el('stickyBag').hidden=n===0||el('homeScreen').hidden;}
 function setQty(id,n){const p=find(id);if(!p||!p.stock)return;if(p.alcohol&&age!=='yes'){pending={id,n};el('ageDialog').hidden=false;return}if(n>0)cart[id]=Math.min(99,n);else delete cart[id];save(keys.cart,cart);render();if(!el('bagScreen').hidden)renderBag();}
 function changeQty(id,d){setQty(id,(Number(cart[id])||0)+d)}
 function favorite(id){fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];save(keys.fav,fav);render();if(!el('detailScreen').hidden)renderRelated();}
-function screen(v){el('homeScreen').hidden=v!=='home';el('detailScreen').hidden=v!=='detail';el('bagScreen').hidden=v!=='bag';el('stickyBag').hidden=v!=='home';document.body.style.overflow=v==='home'?'':'hidden';window.scrollTo(0,0);if(v==='bag')renderBag();}
+function screen(v){el('homeScreen').hidden=v!=='home';el('detailScreen').hidden=v!=='detail';el('bagScreen').hidden=v!=='bag';el('stickyBag').hidden=v!=='home'||count()===0;document.body.style.overflow=v==='home'?'':'hidden';window.scrollTo(0,0);if(v==='bag')renderBag();}
 function renderRelated(){const p=find(detail);if(!p)return;const suggestions=products.filter(q=>q.id!==p.id&&q.stock&&(age!=='no'||!q.alcohol)&&(q.category===p.category||q.featured)).slice(0,6);el('relatedProducts').innerHTML=suggestions.map(card).join('');}
 function openProduct(id){const p=find(id);if(!p)return;if(p.alcohol&&age==='no'){toast('Produtos alcoólicos são para maiores de 18 anos.');return}detail=id;detailQty=1;el('detailTitle').textContent=p.name;el('detailSubtitle').textContent=p.sub;el('detailPrice').textContent=cash.format(p.price);el('detailDescription').textContent=p.sub+'. Produto demonstrativo: confirme preço e disponibilidade com a loja.';el('detailCategory').textContent=cats.find(c=>c[0]===p.category)?.[1]||'Destaque';el('detailArt').innerHTML=photo(p)+'<div class="mist one"></div><div class="mist two"></div><div class="ice one"></div><div class="ice two"></div>';el('detailQty').textContent='1';renderRelated();screen('detail')}
 function deliveryUI(){document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('selected',b.dataset.mode===mode);b.querySelector('.check').textContent=b.dataset.mode===mode?'●':'○'});el('addressFields').hidden=mode!=='entrega';el('deliveryChipText').textContent=mode==='entrega'?'Entrega':'Retirada';el('addressShort').textContent=mode==='entrega'?(profile.street?profile.street+' • '+(profile.district||''): 'Informe o endereço no pedido'):'Retirada na loja • horário a combinar';}
@@ -76,7 +76,7 @@ if(pay==='dinheiro'&&d.change)t.push('Troco para: '+d.change);if(d.notes)t.push(
 t.push('','Por favor, confirmem itens disponíveis, valor final, entrega/retirada e pagamento.');
 if(el('rememberMe').checked){profile=d;save(keys.profile,d)}else{profile={};localStorage.removeItem(keys.profile)}
 return t.join('\n')}
-function submit(e){e.preventDefault();const t=orderText();if(!t)return;const ph=digits(store.phone);const target=(ph.startsWith('55')&&[12,13].includes(ph.length))?ph:([10,11].includes(ph.length)?'55'+ph:'');
+function submit(e){e.preventDefault();if(el('checkoutDetails').hidden){el('checkoutDetails').hidden=false;el('bagSubmit').textContent='Enviar pedido pelo WhatsApp';setTimeout(()=>el('checkoutDetails').scrollIntoView({behavior:'smooth',block:'start'}),30);return;}const t=orderText();if(!t)return;const ph=digits(store.phone);const target=(ph.startsWith('55')&&[12,13].includes(ph.length))?ph:([10,11].includes(ph.length)?'55'+ph:'');
 if(!target){window.lastOrder=t;el('orderError').textContent='O WhatsApp da loja não foi configurado. Copie o pedido abaixo e envie à loja.';el('copyOrder').hidden=false;toast('Configure o WhatsApp no editor da loja.');return}
 el('orderError').textContent='';window.open('https://wa.me/'+target+'?text='+encodeURIComponent(t),'_blank','noopener,noreferrer');toast('Abra o WhatsApp e envie a mensagem para pedir a confirmação.')}
 function adult(choice){age=choice;sessionStorage.setItem('centro-adult',choice);el('ageDialog').hidden=true;if(pending){const q=pending;pending=null;if(choice==='yes')setQty(q.id,q.n)}render()}
@@ -102,7 +102,7 @@ else if(a==='detail-minus'){detailQty=Math.max(1,detailQty-1);el('detailQty').te
 else if(a==='add-detail'){const p=find(detail);if(!p)return;setQty(detail,(Number(cart[detail])||0)+detailQty);if(p.alcohol&&age!=='yes')return;toast('Adicionado à sacola!');screen('home')}
 else if(a==='mode'){mode=btn.dataset.mode;deliveryUI();renderBag()}else if(a==='pay'){pay=btn.dataset.pay;paymentUI()}
 else if(a==='coupon'){el('couponForm').hidden=!el('couponForm').hidden}
-else if(a==='address'){screen('bag');setTimeout(()=>el('customerName').scrollIntoView({behavior:'smooth',block:'center'}),30)}
+else if(a==='address'){screen('bag');el('checkoutDetails').hidden=false;el('bagSubmit').textContent='Enviar pedido pelo WhatsApp';setTimeout(()=>el('customerName').scrollIntoView({behavior:'smooth',block:'center'}),30)}
 else if(a==='open-menu')el('menuDialog').hidden=false;
 else if(a==='menu-products'){el('menuDialog').hidden=true;selectCat('destaques')}
 else if(a==='menu-editor'||a==='editor'){el('menuDialog').hidden=true;el('adminDialog').hidden=false;editorList()}
