@@ -6,15 +6,15 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}cat
 const clean=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const digits=x=>String(x??'').replace(/\D/g,'');
 const safeImg=x=>/^(https:\/\/|assets\/|data:image\/(?:jpeg|png|webp);base64,)/i.test(String(x||''))?String(x):'';
-const images={jack:'https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png',redbull:'https://www.nicepng.com/png/detail/90-901410_product-image-red-bull-energy-drink-250ml-can.png',heineken:'https://static.extramercado.com.br/img/uploads/1/496/33346496.png?im=Resize%2Cwidth%3D200'};
+const images={jack:'https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png',redbull:'https://www.nicepng.com/png/detail/90-901410_product-image-red-bull-energy-drink-250ml-can.png',heineken:'https://static.extramercado.com.br/img/uploads/1/496/33346496.png?im=Resize%2Cwidth%3D200',johnnie:'https://imagevault.skulibrary.com/ColesLiquor/NoPrefix/e2520ee2b408c79be0916bdd062e372f1423c031/images/2400/id/CLG-8330596-1.jpg',ballantines:'https://cdn11.bigcommerce.com/s-q90i85/images/stencil/original/products/211/1762/ballantinesfinestbottleonly__80225.1776441793.png?c=2',chivas:'https://toppng.com/uploads/preview/svg-free-library-alcohol-vector-jameson-bottle-chivas-regal-12yo-200ml-11563510162ffyejjnjub.png'};
 const cats=[['destaques','Destaques','🔥'],['whisky','Whisky','🥃'],['combos','Combos','🍾'],['cervejas','Cervejas','🍺'],['bebidas','Bebidas','🥤'],['gelo','Gelo','🧊'],['petiscos','Petiscos','🍟'],['mercado','Mercado','🛒']];
 const base=[
 ['jack','Jack Daniel’s','Whisky Tennessee • 1 litro',199.90,'whisky','🥃',images.jack,1,1],
 ['redbull','Red Bull','Energético • 250 ml',8.90,'bebidas','⚡',images.redbull,1,0],
 ['heineken','Heineken','Cerveja • 350 ml',5.99,'cervejas','🍺',images.heineken,1,1],
-['johnnie','Johnnie Walker Red Label','Whisky • 1 litro',139.90,'whisky','🥃','',1,1],
-['ballantines','Ballantine’s Finest','Whisky • 1 litro',159.90,'whisky','🥃','',1,1],
-['chivas','Chivas Regal 12 anos','Whisky • 1 litro',219.90,'whisky','🥃','',1,1],
+['johnnie','Johnnie Walker Red Label','Whisky • 1 litro',139.90,'whisky','🥃',images.johnnie,1,1],
+['ballantines','Ballantine’s Finest','Whisky • 1 litro',159.90,'whisky','🥃',images.ballantines,1,1],
+['chivas','Chivas Regal 12 anos','Whisky • 1 litro',219.90,'whisky','🥃',images.chivas,1,1],
 ['combo-festa','Combo Festa','Whisky, energético e gelo',239.90,'combos','🍹','',1,1],
 ['combo-amigos','Combo dos Amigos','Cervejas e petiscos',69.90,'combos','🥂','',1,1],
 ['budweiser','Budweiser','Cerveja lata • 350 ml',5.99,'cervejas','🍺','',0,1],
