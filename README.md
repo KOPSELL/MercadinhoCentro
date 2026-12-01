@@ -1,48 +1,36 @@
-# Mercadinho do Centro — Catálogo online (protótipo)
+# Mercadinho do Centro — catálogo mobile premium
 
-Protótipo estático, responsivo e navegável, desenvolvido a partir da logo fornecida pelo cliente.
+Site refeito do zero a partir da referência de três telas enviada pelo cliente: **Início → Produto → Sua sacola**. Identidade escura com ouro, whisky gelado em destaque, categorias em grade e compra com poucos toques.
 
-## Como abrir
+## Rodar e publicar
 
-1. Abra `index.html` em um navegador ou publique a pasta inteira na Vercel (projeto estático, sem build).
-2. Na primeira visita, confirme a faixa etária para visualizar o catálogo com bebidas alcoólicas.
-3. No celular, navegue pelas categorias horizontais, toque no produto e use **+ Adicionar** ou **− / +** para mudar quantidades sem abrir o carrinho.
-4. A barra fixa **Ver sacola** aparece quando houver produtos. Abra a sacola, revise os itens e toque em **Continuar • Dados do pedido**.
-5. Escolha entrega ou retirada, informe nome e telefone, endereço (se entrega), preferência de pagamento e observações.
-6. Clique em **Enviar pedido no WhatsApp**. A equipe ainda precisa confirmar estoque, preço final, entrega, prazo e pagamento.
-7. No rodapé, clique em **Editar catálogo (demo)** para adicionar ou alterar produtos, preços ilustrativos, fotos, disponibilidade e dados da loja.
-8. Em **Dados da loja**, configure o WhatsApp da loja (com DDD) para habilitar o envio do carrinho como mensagem.
-9. Em **Backup e importação**, exporte e importe um arquivo JSON com os produtos e dados da loja.
+Abra `index.html` no navegador ou importe **este repositório** na Vercel como projeto estático (Framework: Other; nenhum comando de build). Os arquivos principais são `index.html`, `assets/loja.css` e `assets/loja.js`.
 
-## Experiência atual (celular e desktop)
+## Experiência de compra
 
-- Vitrine com **Jack Daniel's** a partir da fotografia enviada pelo cliente, recortada para remover o fundo quadriculado, com gelo, condensação e efeitos suaves de vapor frio criados em CSS (respeitando `prefers-reduced-motion`).
-- Home compacta no celular: busca e categorias logo acima da vitrine, banner de destaque menor para mostrar os produtos mais cedo.
-- Catálogo mobile em **lista estilo delivery**, com foto do produto à direita, nome, descrição, preço e botão grande **+ Adicionar**.
-- Depois de adicionar, use **− / +** no próprio cartão e uma **sacola fixa** na base da tela.
-- Finalização de pedido com entrega ou retirada, nome/WhatsApp, endereço quando necessário, meio de pagamento preferido, observações e envio do texto pelo WhatsApp da loja.
-- É uma experiência de **pedido demonstrativo**: estoque, taxas, preços finais e entrega são confirmados pela equipe; o checkout não cobra diretamente.
+- Home com identidade da loja, destaque “Whisky Premium”, categorias e vitrines de produtos.
+- Cards com preço e controles de quantidade **+ / −**, favoritos locais, filtro por categoria e busca.
+- Detalhe do produto em tela inteira, imagem em destaque, seleção de quantidade e recomendações.
+- Sacola em tela inteira com itens, quantidades, subtotal estimado, entrega/retirada e pagamento preferido (PIX, dinheiro e cartão).
+- Finalização em **duas etapas**: primeiro a sacola, depois dados do cliente e endereço, evitando um formulário longo na primeira tela.
+- Solicitação enviada pelo WhatsApp, com mensagem organizada. Caso o número da loja não esteja configurado, o cliente pode **copiar a mensagem**.
+- Produtos alcoólicos exigem confirmação visual de maioridade antes de serem adicionados.
 
-## Importante — limitações do esboço
+## Configuração da loja e dos produtos
 
-- **Os 34 produtos, imagens ilustradas, valores, composição de combos e demais informações são todos exemplos fictícios.** Não representam o estoque, os preços nem os serviços reais do estabelecimento.
-- As alterações feitas no painel demo são salvas **apenas no `localStorage` do navegador atual**. Outros clientes não verão essas alterações. Este painel **não possui autenticação e não é um administrador seguro para produção**.
-- O carrinho e o checkout montam uma **mensagem estruturada de pedido para o WhatsApp**, mas não criam pedidos no servidor, não cobram pagamentos nem reservam estoque. É necessário cadastrar o número da loja na aba Dados da loja. Sem número, o cliente ainda pode copiar o texto do pedido.
-- Entrega, retirada e meios de pagamento são **preferências sujeitas à confirmação pela loja**. Nenhuma taxa de entrega é inventada. O pedido é uma solicitação, não uma compra confirmada.
-- O cliente pode **optar** por guardar nome, telefone e endereço somente no próprio navegador. O checkout não envia estes dados a serviços externos, exceto quando o cliente opta por abrir o WhatsApp com a mensagem de pedido.
-- A confirmação 18+ é um recurso **visual demonstrativo**, não substitui verificação de idade, procedimentos de entrega e requisitos legais aplicáveis.
-- Antes de publicar como loja real: integrar banco de dados (por exemplo Supabase), autenticação de administradores, políticas de acesso/RLS, armazenamento de fotos, controle de estoque, preços reais, gerenciamento de pedidos, confirmação de entrega/retirada e validações apropriadas.
-- Não inclua credenciais `service_role` ou outras chaves secretas no frontend.
+Abra o menu e toque em **Editar catálogo (demo)**, ou use o botão no rodapé. Ali é possível ajustar os produtos, preços, categorias, fotos, disponibilidade, itens em destaque e número de WhatsApp. Também há backup e importação JSON.
 
-## Estrutura
+**Atenção:** o editor atual é **somente demonstrativo e local**; alterações feitas em um navegador **não são compartilhadas** com outros aparelhos ou clientes. Portanto, configurar o WhatsApp nesse editor não configura o número para outros visitantes. Antes de vender de verdade, o telefone e catálogo reais precisam ser publicados centralmente via banco de dados/administrador seguro, ou o telefone público precisa ser definido no código.
 
-- `index.html`: aplicativo principal (HTML, CSS, JavaScript, animações e editor demo).
-- `assets/pedido-rapido.js`: controles de quantidades no catálogo, barra de sacola, formulário de finalização e geração de mensagem para WhatsApp.
-- `assets/pedido-rapido.css`: interface responsiva de compra rápida, categorias e finalização.
-- `assets/icone-mercadinho.svg`: ícone vetorial demonstrativo inspirado na identidade dourada enviada.
-- `assets/logo-original.svg`: adaptação vetorial demonstrativa da logo; substitua por uma versão exportada da arte original para fidelidade exata.
-- `assets/jack-daniels-recortado.svg`: foto de referência enviada pelo cliente, com o fundo removido e imagem otimizada embutida; usada na vitrine principal.
+## O que é demonstração e o que não é
 
-## Publicação (Vercel)
+- Os produtos, fotos, valores, estoque e combos iniciais são **exemplos**, não dados confirmados da loja. Confirme o uso autorizado das imagens de produtos de terceiros antes de publicar comercialmente e substitua por fotos oficiais/próprias.
+- Sem Supabase/back-end, **não existe pedido salvo, aprovação automática, gerenciamento de entregadores, pagamentos online, cupons válidos ou sincronização de estoque**.
+- A taxa e o prazo de entrega aparecem como **“A confirmar”** — não há valores ou promessas inventadas.
+- A escolha de PIX, dinheiro ou cartão apenas informa a **preferência do cliente**; o site não processa pagamentos.
+- A confirmação 18+ na interface não substitui o cumprimento da legislação e as verificações na entrega/retirada.
+- O nome/telefone/endereço só são armazenados no aparelho se o usuário marcar **Lembrar meus dados**.
 
-Crie um repositório, envie os arquivos deste diretório e importe o repositório na Vercel. Framework: **Other**. Build command: **vazio**. Output directory: **vazio** ou `.` conforme a interface. Para alterações da loja refletirem para todos os visitantes, é necessário substituir o salvamento local por um backend.
+## Para produção
+
+Conectar **Supabase** com produtos, imagens, usuários administradores autenticados, políticas RLS, pedidos e endereço, com isolamento de dados. Depois, fornecer a forma correta de cobrança e operação comercial conforme a loja. Nunca colocar chave secret/service-role no frontend.
