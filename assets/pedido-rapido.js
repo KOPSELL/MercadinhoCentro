@@ -131,6 +131,7 @@
         <div class="checkout-group">
           <label class="checkout-field"><span>Observações (opcional)</span><textarea id="orderNotes" rows="2" maxlength="400" placeholder="Ex.: preferência de sabor, informações para entrega..."></textarea></label>
         </div>
+        <label class="checkout-save"><input id="rememberDetails" type="checkbox"> Guardar meus dados neste aparelho para a próxima compra</label>
         <div class="checkout-group checkout-review">
           <h3>Resumo do pedido <button type="button" id="editCartFromCheckout">Editar sacola</button></h3>
           <div id="checkoutOrderLines" class="checkout-order-lines"></div>
@@ -178,6 +179,7 @@
   }
   function getProfile() {
     const saved=safeJSON(PROFILE_KEY,{});
+    byId('rememberDetails').checked=Boolean(saved.remember);
     for(const id of fields) byId(id).value=saved[id]||'';
     chooseDelivery(saved.mode==='retirada'?'retirada':'entrega');
     choosePayment(['pix','dinheiro','cartao','combinar'].includes(saved.payment)?saved.payment:'pix');
@@ -185,7 +187,7 @@
   function persistProfile() {
     const data={mode:deliveryMode,payment:paymentMode};
     for(const id of fields) data[id]=byId(id).value.trim();
-    try {localStorage.setItem(PROFILE_KEY,JSON.stringify(data));} catch {}
+    try {if(byId('rememberDetails').checked){data.remember=true;localStorage.setItem(PROFILE_KEY,JSON.stringify(data));}else{localStorage.removeItem(PROFILE_KEY);}} catch {}
   }
   function openCheckout() {
     if(!cartData().count) return;
@@ -290,6 +292,7 @@
     }
   }, true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&checkoutLayer.classList.contains('open')){e.stopImmediatePropagation();closeCheckout();}},true);
+  document.addEventListener('click',e=>{const image=e.target.closest?.('.product-card .product-art');if(image)image.closest('.product-card')?.querySelector('[data-detail]')?.click();});
   const cardObserver=new MutationObserver(()=>refreshCards());
   ['featuredGrid','catalogGrid'].forEach(id=>cardObserver.observe(byId(id),{childList:true}));
   const countObserver=new MutationObserver(()=>refreshCards());
