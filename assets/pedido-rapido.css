@@ -143,3 +143,120 @@
 .product-card .product-art{cursor:pointer}
 .checkout-save{display:flex;align-items:flex-start;gap:10px;margin-top:26px;padding:12px 13px;border:1px solid #36342f;background:#1e1e1b;border-radius:11px;font-size:12px;color:#c7c2b8;line-height:1.45}
 .checkout-save input{accent-color:#e6bd65;width:18px;height:18px;flex-shrink:0;margin:1px 0 0}
+
+/* Vitrine Jack Daniel's — a própria garrafa fornecida pelo cliente, sem fundo quadriculado */
+.hero-bottle.hero-jack{position:relative;isolation:isolate;height:450px;width:255px;max-width:100%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 18px 23px rgba(0,0,0,.64));animation:jackFloat 6.2s ease-in-out infinite}
+.hero-jack-photo{position:relative;display:block;width:auto;height:100%;max-width:100%;object-fit:contain;z-index:2;filter:contrast(1.07) saturate(1.06) drop-shadow(0 3px 4px #0008)}
+.hero-frost-aura{position:absolute;z-index:0;inset:4% -39%;background:radial-gradient(ellipse at center,#f4dbc01b 0%,#aeac9940 14%,#b4d3d32b 33%,transparent 63%);filter:blur(22px);animation:mistPulse 5s ease-in-out infinite}
+.hero-cold-droplets{position:absolute;z-index:3;inset:0 0 4%;pointer-events:none;opacity:.38;background:radial-gradient(circle at 32% 28%,#f8faff 1px,transparent 3px),radial-gradient(circle at 49% 34%,#f8faff 1.1px,transparent 3px),radial-gradient(circle at 63% 48%,#f8faff 1px,transparent 2.5px),radial-gradient(circle at 33% 54%,#f8faff 1px,transparent 3px),radial-gradient(circle at 60% 70%,#f8faff 1px,transparent 3px),radial-gradient(circle at 46% 87%,#f8faff 1px,transparent 2.5px),linear-gradient(110deg,transparent 8%,#e3f7fc19 34%,transparent 55%,#d7f1fd16 80%,transparent 93%);background-size:39px 65px,49px 62px,48px 66px,57px 72px,53px 75px,43px 69px,100% 100%;clip-path:polygon(37% 0,64% 0,66% 8%,66% 18%,73% 25%,95% 33%,95% 95%,88% 100%,11% 100%,5% 95%,5% 33%,27% 25%,34% 18%,34% 8%);mix-blend-mode:screen}
+.hero-cold-breath{pointer-events:none;position:absolute;z-index:1;bottom:6%;width:135px;height:140px;opacity:.52;background:radial-gradient(ellipse at 50% 75%,#e5f2ff75 0%,#d3e4ee36 33%,transparent 72%);filter:blur(17px);animation:coldBreath 7s ease-in-out infinite}
+.breath-left{left:-57px;transform:rotate(-24deg);animation-delay:-2s}.breath-right{right:-57px;transform:rotate(24deg);animation-delay:-4.5s}
+.hero-ice{position:absolute;bottom:-10px;width:70px;height:55px;border-radius:13px 15px 11px 12px;z-index:4;box-shadow:inset 4px 5px 8px #ffffff9b,inset -7px -9px 10px #cfe0f064,0 15px 30px #0008;background:linear-gradient(145deg,#ffffffa8,#8aaab055 43%,#fbffffa8 56%,#8ea4b344 100%);border:1px solid #f3ffffa8;backdrop-filter:blur(2px);animation:iceTwinkle 5s ease-in-out infinite}
+.hero-ice-left{left:-37px;transform:rotate(-22deg)}.hero-ice-middle{left:43%;bottom:-24px;transform:rotate(15deg) scale(.74);animation-delay:-1s}.hero-ice-right{right:-38px;transform:rotate(20deg) scale(.9);animation-delay:-2s}
+.hero-cold-floor{position:absolute;z-index:0;bottom:-33px;left:-65%;right:-65%;height:78px;border-radius:100%;background:radial-gradient(ellipse at center,#e6b25a77 0%,#b5d4d348 21%,#191c1e00 72%);filter:blur(15px)}
+@keyframes jackFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+@keyframes coldBreath{0%,100%{opacity:.12;translate:0 14px;scale:.9}40%{opacity:.55;translate:0 -20px;scale:1.15}70%{opacity:.25;translate:8px -45px;scale:1.3}}
+@keyframes mistPulse{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes iceTwinkle{0%,100%{filter:brightness(.94)}50%{filter:brightness(1.2)}}
+
+/* Interface realmente orientada a pedido, especialmente em telefones */
+@media (max-width:700px){
+ .container{width:calc(100% - 28px)}
+ .topline{display:none}
+ .header{border-bottom:1px solid #282420}
+ .nav{height:56px;gap:8px}
+ .brand{gap:8px}
+ .brand img{width:43px;height:42px}
+ .brand-text{font-size:14px;line-height:1}
+ .brand-text span{margin-top:2px;font-size:8px;letter-spacing:1.9px}
+ .cart-trigger{height:40px;min-width:45px}
+ .mobile-search{padding:0 0 8px}
+ .mobile-search .search-wrap input{height:45px;background:#1b1b1b;border-color:#37302a;font-size:13px;border-radius:12px}
+ .order-category-strip{padding:6px 14px 10px;gap:8px}
+ .order-category-strip button{border-radius:12px;padding:9px 11px;border-color:#52402a;background:#211c16;color:#f9dfad;font-size:11px}
+ .order-category-strip button.selected{background:#e3b566;color:#241807;border-color:#ffdca0}
+ .hero-zone{background:transparent;border-bottom:0}
+ .hero-zone:before{display:none}
+ .hero-zone .hero{width:calc(100% - 28px);min-height:238px;display:grid;grid-template-columns:56% 44%;gap:0;overflow:hidden;align-items:center;border-radius:18px;background:radial-gradient(ellipse at 86% 50%,#b07f3033,transparent 65%),linear-gradient(110deg,#181512,#09090b 78%);border:1px solid #5a4227;margin-top:11px;margin-bottom:11px;padding-right:0;box-shadow:0 10px 30px #0008}
+ .hero-zone .hero-copy{padding:19px 0 18px 14px;position:relative;z-index:4}
+ .hero-zone .hero-copy .pill{padding:6px 8px;font-size:8px;letter-spacing:.1px;gap:6px;max-width:100%;white-space:nowrap}
+ .hero-zone .hero-copy .pill .pulse{width:5px;height:5px;box-shadow:0 0 0 3px #dfb35d22}
+ .hero-zone .hero h1{font-size:clamp(24px,6.75vw,34px);line-height:1.02;letter-spacing:-1.25px;margin:12px 0 9px}
+ .hero-zone .hero-copy>p{font-size:10.5px;line-height:1.53;margin:0 0 12px;color:#c5bdb0}
+ .hero-zone .hero-actions{display:flex;gap:7px;flex-wrap:nowrap}
+ .hero-zone .hero-actions .btn{min-height:36px;height:36px;flex:none;font-size:11px;padding:0 12px;border-radius:10px}
+ .hero-zone .hero-actions .btn-outline{display:none}
+ .hero-zone .hero-highlights{display:none}
+ .hero-zone .hero-visual{height:230px;margin:0;width:100%;overflow:visible;position:relative}
+ .hero-zone .hero-visual:before{width:190px;height:210px}
+ .hero-zone .hero-visual:after,.hero-zone .hero-visual .ring{display:none}
+ .hero-zone .hero-jack{width:100px;height:216px;max-width:none;margin-left:1px}
+ .hero-zone .hero-ice{height:29px;width:33px;border-radius:6px;bottom:-3px}
+ .hero-zone .hero-ice-left{left:-20px}.hero-zone .hero-ice-right{right:-20px}.hero-zone .hero-ice-middle{bottom:-9px}
+ .hero-zone .hero-cold-breath{width:65px;height:75px;bottom:5%;filter:blur(10px)}
+ .hero-zone .breath-left{left:-21px}.hero-zone .breath-right{right:-21px}
+ .hero-zone .float-chip{display:none}
+ .hero-zone .hero-base{bottom:-6px}
+ .strip{display:none}
+ #categorias{display:none}
+ #catalogo{scroll-margin-top:144px;padding-top:16px;padding-bottom:33px}
+ #catalogo .section-head{margin-bottom:10px;align-items:center}
+ #catalogo .section-head h2{font-size:26px;letter-spacing:-.8px;margin-top:3px}
+ #catalogo .section-head p{font-size:11px;margin:7px 0 0;line-height:1.4}
+ #catalogo .section-head .eyebrow{font-size:9px;letter-spacing:1.1px}
+ #catalogo .catalog-toolbar{margin:12px 0 4px;gap:0}
+ #catalogo .filter-pills{gap:6px;padding-bottom:6px}
+ #catalogo .filter-pills button{min-height:36px;padding:0 11px;font-size:11px;white-space:nowrap}
+ #resultsCount{font-size:10px;margin-bottom:12px;color:#aaa}
+ #catalogGrid.product-grid{display:flex;flex-direction:column;gap:9px}
+ #catalogGrid .product-card{display:grid;grid-template-columns:minmax(0,1fr) 118px;grid-template-rows:1fr;align-items:stretch;position:relative;min-height:149px;border-radius:15px;border:1px solid #39332d;background:linear-gradient(130deg,#171717,#101011);box-shadow:0 4px 14px #0003}
+ #catalogGrid .product-card .product-art{grid-column:2;grid-row:1;align-self:start;width:105px;height:100px;max-height:105px;border-radius:11px;margin:8px 8px 34px 0;background:linear-gradient(125deg,#292015,#181514);overflow:hidden}
+ #catalogGrid .product-card .product-art svg{height:85%;width:85%}
+ #catalogGrid .product-card .product-art .badge-top{top:5px;left:5px;font-size:7px;padding:4px 5px}
+ #catalogGrid .product-card .card-content{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;min-height:149px;padding:14px 4px 13px 13px}
+ #catalogGrid .product-card .card-cat{font-size:9px;letter-spacing:.7px}
+ #catalogGrid .product-card .product-title{font-size:15px;font-weight:800;line-height:1.22;margin:5px 0;min-height:unset;letter-spacing:-.2px}
+ #catalogGrid .product-card .product-desc{font-size:10px;color:#aaa;line-height:1.45;margin:0 0 10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ #catalogGrid .product-card .price-row{width:100%;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
+ #catalogGrid .product-card .price{font-size:19px;line-height:1.1}
+ #catalogGrid .product-card .price-old{font-size:9px}
+ #catalogGrid .product-card .card-actions{position:absolute;right:11px;bottom:10px;width:100px;justify-content:flex-end;gap:0;z-index:5}
+ #catalogGrid .product-card .card-actions .detail-btn{display:none}
+ #catalogGrid .product-card .card-actions .quick-add-ready{height:35px;width:100px;max-width:100px;flex:none;background:#dfac58;color:#1d1304;font-size:11px;font-weight:900;border-radius:10px;box-shadow:0 3px 11px #0008}
+ #catalogGrid .product-card .card-actions .card-quantity{width:100px;min-width:100px;justify-content:space-between;gap:0;margin:0;flex:none}
+ #catalogGrid .product-card .card-actions .card-quantity button{width:29px;height:29px}
+ #destaques{padding-top:28px}
+ #destaques .section-head{margin-bottom:13px}
+ #destaques .section-head h2{font-size:25px}
+ #destaques .section-head p{display:none}
+ #destaques .section-head .text-link{font-size:10px}
+ #featuredGrid.product-grid{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:7px}
+ #featuredGrid.product-grid::-webkit-scrollbar{display:none}
+ #featuredGrid .product-card{flex:0 0 172px;width:172px;scroll-snap-align:start}
+ #featuredGrid .product-art{height:128px}
+ #featuredGrid .product-card .card-content{min-height:170px}
+ #featuredGrid .product-card .product-title{font-size:12px}
+ #featuredGrid .product-card .price{font-size:17px}
+ #featuredGrid .product-card .card-actions{gap:4px}
+ #featuredGrid .product-card .card-actions .detail-btn{display:none}
+ #featuredGrid .product-card .card-actions .quick-add-ready{min-width:100%;max-width:100%;height:35px}
+ #featuredGrid .product-card .card-actions .card-quantity{width:100%;justify-content:space-between}
+ .deal-band{margin-top:26px}
+ .deal-band .deal-art{display:none}
+ .floating-wpp{display:none}
+ .mobile-bottom{background:#111213;border-top-color:#4d3b22}
+ .mobile-bottom .btn{border-radius:11px;min-height:44px}
+ .quick-cart-bar{bottom:max(10px,env(safe-area-inset-bottom));box-shadow:0 10px 34px #000b}
+ body.has-quick-order .mobile-bottom{display:none!important}
+ body.has-quick-order #catalogo{padding-bottom:76px}
+ .footer-bottom{padding-bottom:90px}
+}
+@media(max-width:360px){
+ .hero-zone .hero h1{font-size:24px}
+ .hero-zone .hero-copy .pill{font-size:7.3px;padding:6px}
+ .hero-zone .hero-jack{height:196px;width:91px}
+ #catalogGrid .product-card{grid-template-columns:minmax(0,1fr) 109px}
+ #catalogGrid .product-card .card-actions{width:94px}
+ #catalogGrid .product-card .card-actions .quick-add-ready,#catalogGrid .product-card .card-actions .card-quantity{width:94px;min-width:94px}
+}
+@media(prefers-reduced-motion:reduce){.hero-bottle.hero-jack,.hero-frost-aura,.hero-cold-breath,.hero-ice{animation:none}}
