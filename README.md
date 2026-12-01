@@ -23,8 +23,8 @@ Protótipo estático, responsivo e navegável, desenvolvido a partir da logo for
 ## Estrutura
 
 - `index.html`: aplicativo completo (HTML, CSS, JavaScript, animações e editor demo).
-- `assets/icone-mercadinho.svg`: recorte transparente da identidade visual original.
-- `assets/logo-original.svg`: logo original fornecida para o projeto.
+- `assets/icone-mercadinho.svg`: ícone vetorial demonstrativo inspirado na identidade dourada enviada.
+- `assets/logo-original.svg`: adaptação vetorial demonstrativa da logo; substitua por uma versão exportada da arte original para fidelidade exata.
 
 ## Publicação (Vercel)
 
