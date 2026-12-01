@@ -14,6 +14,15 @@ Protótipo estático, responsivo e navegável, desenvolvido a partir da logo for
 8. Em **Dados da loja**, configure o WhatsApp da loja (com DDD) para habilitar o envio do carrinho como mensagem.
 9. Em **Backup e importação**, exporte e importe um arquivo JSON com os produtos e dados da loja.
 
+## Experiência atual (celular e desktop)
+
+- Vitrine com **Jack Daniel's** a partir da fotografia enviada pelo cliente, recortada para remover o fundo quadriculado, com gelo, condensação e efeitos suaves de vapor frio criados em CSS (respeitando `prefers-reduced-motion`).
+- Home compacta no celular: busca e categorias logo acima da vitrine, banner de destaque menor para mostrar os produtos mais cedo.
+- Catálogo mobile em **lista estilo delivery**, com foto do produto à direita, nome, descrição, preço e botão grande **+ Adicionar**.
+- Depois de adicionar, use **− / +** no próprio cartão e uma **sacola fixa** na base da tela.
+- Finalização de pedido com entrega ou retirada, nome/WhatsApp, endereço quando necessário, meio de pagamento preferido, observações e envio do texto pelo WhatsApp da loja.
+- É uma experiência de **pedido demonstrativo**: estoque, taxas, preços finais e entrega são confirmados pela equipe; o checkout não cobra diretamente.
+
 ## Importante — limitações do esboço
 
 - **Os 34 produtos, imagens ilustradas, valores, composição de combos e demais informações são todos exemplos fictícios.** Não representam o estoque, os preços nem os serviços reais do estabelecimento.
@@ -32,6 +41,7 @@ Protótipo estático, responsivo e navegável, desenvolvido a partir da logo for
 - `assets/pedido-rapido.css`: interface responsiva de compra rápida, categorias e finalização.
 - `assets/icone-mercadinho.svg`: ícone vetorial demonstrativo inspirado na identidade dourada enviada.
 - `assets/logo-original.svg`: adaptação vetorial demonstrativa da logo; substitua por uma versão exportada da arte original para fidelidade exata.
+- `assets/jack-daniels-recortado.svg`: foto de referência enviada pelo cliente, com o fundo removido e imagem otimizada embutida; usada na vitrine principal.
 
 ## Publicação (Vercel)
 
