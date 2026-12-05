@@ -37,7 +37,25 @@ function toast(t){const n=el('toast');n.textContent=t;n.hidden=false;clearTimeou
 function photo(p){return safeImg(p.image)?'<img src="'+clean(safeImg(p.image))+'" alt="'+clean(p.name)+'" loading="lazy">':'<span class="product-no-photo" aria-label="Foto indisponível">Foto em breve</span>'}
 function qty(id,n){return n>0?'<div class="qty"><button data-do="minus" data-id="'+clean(id)+'" aria-label="Diminuir">−</button><span>'+n+'</span><button data-do="plus" data-id="'+clean(id)+'" aria-label="Aumentar">＋</button></div>':'<button class="add-alone" data-do="plus" data-id="'+clean(id)+'">＋ Adicionar</button>'}
 function card(p){return '<article class="product-card"><div class="product-art" data-do="product" data-id="'+clean(p.id)+'">'+photo(p)+'</div><button class="fav '+(fav.includes(p.id)?'saved':'')+'" data-do="fav" data-id="'+clean(p.id)+'" aria-label="Favorito">'+(fav.includes(p.id)?'♥':'♡')+'</button><div class="product-info"><div class="product-title" data-do="product" data-id="'+clean(p.id)+'">'+clean(p.name)+'</div><div class="product-sub">'+clean(p.sub)+'</div><div class="product-price">'+cash.format(p.price)+'</div>'+qty(p.id,Number(cart[p.id])||0)+'</div></article>'}
-function categoryArtwork(c){const n=(c[0]+' '+c[1]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const key=/combo/.test(n)?'combos':/whisk|uisque/.test(n)?'whisky':/cerveja/.test(n)?'cervejas':/energetic/.test(n)?'energeticos':/gelo/.test(n)?'gelo':/petisco|amendoim|snack/.test(n)?'petiscos':/bebida|refrigerante/.test(n)?'bebidas':'todos';const src=window.CENTRO_CATEGORY_ART?.[key];return src?'<img class="category-art" src="'+clean(src)+'" alt="" decoding="async">':'';}
+function categoryArtwork(c){
+ const n=(c[0]+' '+c[1]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const known=(id)=>safeImg(artworkMap[id]||find(id)?.image);
+ const img=(src)=>src?'<img class="category-art" src="'+clean(src)+'" alt="" decoding="async">':'';
+ const productPhoto=(id)=>safeImg(find(id)?.image)||known(id);
+ const availablePhoto=()=>products.find(p=>p.category===c[0]&&safeImg(p.image))?.image||'';
+ let src='',second='';
+ if(/combo/.test(n)){src=known('jack');second=productPhoto('redbull')}
+ else if(/whisk|uisque/.test(n))src=known('jack');
+ else if(/cerveja/.test(n))src=known('heineken-longneck');
+ else if(/energetic/.test(n))src=productPhoto('redbull')||availablePhoto();
+ else if(/gelo/.test(n))src=productPhoto('gelo-5')||productPhoto('gelo-1')||availablePhoto();
+ else if(/petisco|amendoim|snack/.test(n))src=known('amendoim');
+ else if(/bebida|refrigerante/.test(n))src=productPhoto('coca')||availablePhoto();
+ else src=availablePhoto();
+ if(src&&second)return '<span class="category-photo-pair">'+img(src)+img(second)+'</span>';
+ return img(src)||'<span class="category-photo-empty" aria-hidden="true"></span>';
+}
+
 function render(){el('categories').innerHTML=cats.map(c=>'<button class="category '+(currentCat===c[0]?'active':'')+'" data-do="category" data-id="'+clean(c[0])+'"><span class="category-symbol">'+categoryArtwork(c)+'</span>'+clean(c[1])+'</button>').join('');
 el('menuNav').innerHTML=cats.map(c=>'<button class="'+(currentCat===c[0]?'active':'')+'" data-do="category" data-id="'+clean(c[0])+'">'+categoryArtwork(c)+' '+clean(c[1])+'</button>').join('');
 const available=products.filter(p=>p.stock&&(age!=='no'||!p.alcohol));
