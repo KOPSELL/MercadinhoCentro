@@ -5,7 +5,7 @@ const get=(t,q='')=>api('/rest/v1/'+t+'?'+q);const rpc=(name,data)=>api('/rest/v
 const save=(t,o,id)=>api('/rest/v1/'+t+(id!=null?'?id=eq.'+encodeURIComponent(id):''),{method:id!=null?'PATCH':'POST',body:JSON.stringify(o),headers:{Prefer:'return=representation'}});
 function node(tag,text,parent){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e}
 function button(parent,text,fn){const b=node('button',text,parent);b.type='button';b.onclick=()=>Promise.resolve().then(fn).catch(err=>$('msg').textContent=err.message);return b}
-async function authorize(){const rows=await get('store_admins','select=user_id&limit=1');if(!rows.length)throw Error('Usuário sem permissão administrativa.');$('login').hidden=true;$('app').hidden=false;$('msg').textContent='Sincronizando coleção de whiskies…';let result,error;try{result=await installWhiskyArt()}catch(err){error=err}await show('Visão geral');if(error)$('msg').textContent='Coleção de whiskies: '+error.message+' — tente em Produtos.';else if(result?.changed)$('msg').textContent='Novos sabores sincronizados. Preço inicial: '+money(result.price);}
+async function authorize(){const rows=await get('store_admins','select=user_id&limit=1');if(!rows.length)throw Error('Usuário sem permissão administrativa.');$('login').hidden=true;$('app').hidden=false;$('msg').textContent='Sincronizando coleção de whiskies…';let result,error;try{result=await installWhiskyArt()}catch(err){error=err}let extraError,extra=0;try{extra=await installBeerSnackArt()}catch(e){extraError=e}await show('Visão geral');if(extraError)$('msg').textContent='Cervejas e petiscos: '+extraError.message;else if(extra)$('msg').textContent='Cervejas e petiscos sincronizados.';if(error)$('msg').textContent='Coleção de whiskies: '+error.message+' — tente em Produtos.';else if(result?.changed)$('msg').textContent='Novos sabores sincronizados. Preço inicial: '+money(result.price);}
 $('auth').onsubmit=async e=>{e.preventDefault();try{session=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:'admin@mercadinhorambo.com',password:$('password').value})});await authorize();$('password').value='';sessionStorage.setItem('rambo_admin_session',JSON.stringify(session))}catch(err){session=null;$('loginmsg').textContent=err.message}};
 $('logout').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}sessionStorage.removeItem('rambo_admin_session');location.reload()};
 const images={jack:'https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png',redbull:'https://www.nicepng.com/png/detail/90-901410_product-image-red-bull-energy-drink-250ml-can.png',heineken:'https://static.extramercado.com.br/img/uploads/1/496/33346496.png?im=Resize%2Cwidth%3D200',johnnie:'https://imagevault.skulibrary.com/ColesLiquor/NoPrefix/e2520ee2b408c79be0916bdd062e372f1423c031/images/2400/id/CLG-8330596-1.jpg',ballantines:'https://cdn11.bigcommerce.com/s-q90i85/images/stencil/original/products/211/1762/ballantinesfinestbottleonly__80225.1776441793.png?c=2',chivas:'https://toppng.com/uploads/preview/svg-free-library-alcohol-vector-jameson-bottle-chivas-regal-12yo-200ml-11563510162ffyejjnjub.png'};
@@ -89,6 +89,28 @@ async function installWhiskyArt(force=false){
  })();
  try{return await artworkInstalling}finally{artworkInstalling=null}
 }
+let beerSnackSync=null;
+async function installBeerSnackArt(){
+ if(beerSnackSync)return beerSnackSync;
+ beerSnackSync=(async()=>{
+ const res=await fetch('/assets/beer-snack-artworks.json',{cache:'no-cache'});if(!res.ok)throw Error('Fotos indisponíveis.');
+ const pack=await res.json();if(pack.format!=='centro-product-art-v1'||pack.arts.length!==5)throw Error('Pacote inválido.');
+ const rows=await get('products','select=id,name,sub,image,price,category&limit=1000');
+ const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ let changed=0;const errors=[];
+ for(const p of pack.arts){try{
+ if(!/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(p.image))throw Error('Foto inválida.');
+ const old=rows.find(x=>x.id===p.id)||rows.find(x=>norm(x.name)===norm(p.name)&&norm(x.sub)===norm(p.sub));
+ if(old){
+ if(!old.image){const saved=await save('products',{image:p.image},old.id);if(!saved?.length)throw Error('Foto não atualizada.');changed++}
+ }else{
+ await api('/rest/v1/products?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({id:p.id,name:p.name,sub:p.sub,price:p.price,category:p.category,alcohol:p.alcohol,emoji:'',image:p.image,featured:false,stock:true,stock_quantity:null})});changed++;
+ }
+ }catch(e){errors.push(p.name+': '+e.message)}}
+ if(errors.length)throw Error(errors.join(' | '));return changed;
+ })();try{return await beerSnackSync}finally{beerSnackSync=null}
+}
+
 let revision=0;
 async function show(name){const rev=++revision,p=$('panel');p.replaceChildren();$('msg').textContent='';node('h2',name,p);if(name==='Visão geral'){
  const filters=node('div',null,p);filters.className='product-toolbar';const period=node('select',null,filters);for(const [id,label] of [['today','Hoje'],['week','Últimos 7 dias'],['month','Este mês'],['year','Este ano'],['all','Todo o período']]){const opt=node('option',label,period);opt.value=id}period.value='month';const content=node('div',null,p);
@@ -127,6 +149,7 @@ if(name==='Venda balcão'){
 const [table,fields]=specs[name];const rows=await get(table,'select=*&limit=500');if(rev!==revision)return;if(name==='Produtos'&&!rows.length){node('p','Nenhum produto cadastrado no banco. Importe os exemplos do catálogo para editar.',p);button(p,'Importar produtos do catálogo',async()=>{if(!confirm('Importar os produtos ilustrativos? Confira preços e disponibilidade antes de vender.'))return;await api('/rest/v1/products?on_conflict=id',{method:'POST',body:JSON.stringify(seed),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}});await show(name)});}if(name==='Produtos'){
  const imp=node('div',null,p);imp.className='product-toolbar';
  const sync=button(imp,'Sincronizar novos Jack Daniel’s',async()=>{sync.disabled=true;try{const result=await installWhiskyArt(true);await show(name);$('msg').textContent=result.changed?'Coleção atualizada. Preço inicial: '+money(result.price):'Coleção já sincronizada.'}finally{sync.disabled=false}});sync.className='primary';
+ const beerSync=button(imp,'Sincronizar cervejas e petiscos',async()=>{beerSync.disabled=true;try{const n=await installBeerSnackArt();await show(name);$('msg').textContent=n?'Produtos e fotos atualizados.':'Produtos já sincronizados.'}finally{beerSync.disabled=false}});beerSync.className='primary';
 }
 const form=node('form',null,p),inputs={};form.className='edit-form';let selected=null;for(const [k,l,t='text'] of fields){const label=node('label',l,form),i=node((k==='category'&&name==='Produtos')||k==='category_id'||k==='discount_type'||k==='reward_type'?'select':'input',null,label);if(i.tagName==='SELECT'){const options=(k==='category'||k==='category_id')?[...(k==='category_id'?[{id:'',name:'Todas as categorias'}]:[]),...await get('categories','select=id,name&order=sort_order')]:k==='discount_type'?[{id:'percent',name:'Porcentagem'},{id:'fixed',name:'Valor em reais'}]:[{id:'discount',name:'Desconto'},{id:'product',name:'Produto'},{id:'benefit',name:'Benefício'}];for(const o of options){const opt=node('option',o.name,i);opt.value=o.id}}else i.type=t;if(t==='number'){i.step='any';i.min='0'}inputs[k]=i}const singleton=['Loja','Fidelidade'].includes(name);const load=o=>{selected=o||null;for(const [k,,t] of fields){const v=o?.[k];if(t==='checkbox')inputs[k].checked=v??(['active','stock'].includes(k));else inputs[k].value=t==='datetime-local'&&v?new Date(new Date(v).getTime()-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):v??''}if(inputs.id)inputs.id.disabled=!!o;if(name==='Produtos'){form.hidden=false;if(file)file.value='';if(!o&&inputs.category.options.length)inputs.category.selectedIndex=0}};
 let file;if(name==='Produtos'){const label=node('label','Foto do celular',form);file=node('input',null,label);file.type='file';file.accept='image/jpeg,image/png,image/webp'}
