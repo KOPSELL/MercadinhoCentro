@@ -13,7 +13,7 @@ let currentCat='destaques',query='',detail='',detailQty=1,mode='entrega',pay='pi
 const find=id=>products.find(p=>p.id===id);
 let artworkMap={};
 const oldWhiskyPhotos={jack:'https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png',johnnie:'https://imagevault.skulibrary.com/ColesLiquor/NoPrefix/e2520ee2b408c79be0916bdd062e372f1423c031/images/2400/id/CLG-8330596-1.jpg',ballantines:'https://cdn11.bigcommerce.com/s-q90i85/images/stencil/original/products/211/1762/ballantinesfinestbottleonly__80225.1776441793.png?c=2',chivas:'https://toppng.com/uploads/preview/svg-free-library-alcohol-vector-jameson-bottle-chivas-regal-12yo-200ml-11563510162ffyejjnjub.png'};
-const artworkLoad=fetch('assets/whisky-artworks.json').then(r=>{if(!r.ok)throw Error('Artes');return r.json()}).then(p=>{artworkMap=Object.fromEntries(p.arts.map(a=>[a.id,a.image]));}).catch(()=>{});
+const artworkLoad=Promise.allSettled(['assets/whisky-artworks.json','assets/beer-snack-artworks.json'].map(path=>fetch(path).then(r=>{if(!r.ok)throw Error('Artes');return r.json()}).then(p=>{Object.assign(artworkMap,Object.fromEntries(p.arts.map(a=>[a.id,a.image])))})));
 
 let quote=null,quoteKey='',sending=false,requestId=null,requestKey='';
 const CUSTOMER_SESSION='centro_customer_session_v1',CUSTOMER_PROFILE='centro_customer_profile_v1';
@@ -34,7 +34,7 @@ const lines=()=>Object.entries(cart).map(([id,q])=>({p:find(id),q:Number(q)||0})
 const count=()=>lines().reduce((a,x)=>a+x.q,0);
 const subtotal=()=>lines().reduce((a,x)=>a+x.q*x.p.price,0);
 function toast(t){const n=el('toast');n.textContent=t;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2800)}
-function photo(p){return safeImg(p.image)?'<img src="'+clean(safeImg(p.image))+'" alt="'+clean(p.name)+'" loading="lazy">':'<span class="product-emoji">'+clean(p.emoji||'🛍️')+'</span>'}
+function photo(p){return safeImg(p.image)?'<img src="'+clean(safeImg(p.image))+'" alt="'+clean(p.name)+'" loading="lazy">':'<span class="product-no-photo" aria-label="Foto indisponível">Foto em breve</span>'}
 function qty(id,n){return n>0?'<div class="qty"><button data-do="minus" data-id="'+clean(id)+'" aria-label="Diminuir">−</button><span>'+n+'</span><button data-do="plus" data-id="'+clean(id)+'" aria-label="Aumentar">＋</button></div>':'<button class="add-alone" data-do="plus" data-id="'+clean(id)+'">＋ Adicionar</button>'}
 function card(p){return '<article class="product-card"><div class="product-art" data-do="product" data-id="'+clean(p.id)+'">'+photo(p)+'</div><button class="fav '+(fav.includes(p.id)?'saved':'')+'" data-do="fav" data-id="'+clean(p.id)+'" aria-label="Favorito">'+(fav.includes(p.id)?'♥':'♡')+'</button><div class="product-info"><div class="product-title" data-do="product" data-id="'+clean(p.id)+'">'+clean(p.name)+'</div><div class="product-sub">'+clean(p.sub)+'</div><div class="product-price">'+cash.format(p.price)+'</div>'+qty(p.id,Number(cart[p.id])||0)+'</div></article>'}
 function categoryArtwork(c){const n=(c[0]+' '+c[1]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const key=/combo/.test(n)?'combos':/whisk|uisque/.test(n)?'whisky':/cerveja/.test(n)?'cervejas':/energetic/.test(n)?'energeticos':/gelo/.test(n)?'gelo':/petisco|amendoim|snack/.test(n)?'petiscos':/bebida|refrigerante/.test(n)?'bebidas':'todos';const src=window.CENTRO_CATEGORY_ART?.[key];return src?'<img class="category-art" src="'+clean(src)+'" alt="" decoding="async">':'';}
