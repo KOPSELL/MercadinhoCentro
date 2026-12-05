@@ -5,7 +5,7 @@ const get=(t,q='')=>api('/rest/v1/'+t+'?'+q);const rpc=(name,data)=>api('/rest/v
 const save=(t,o,id)=>api('/rest/v1/'+t+(id!=null?'?id=eq.'+encodeURIComponent(id):''),{method:id!=null?'PATCH':'POST',body:JSON.stringify(o),headers:{Prefer:'return=representation'}});
 function node(tag,text,parent){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e}
 function button(parent,text,fn){const b=node('button',text,parent);b.type='button';b.onclick=()=>Promise.resolve().then(fn).catch(err=>$('msg').textContent=err.message);return b}
-async function authorize(){const rows=await get('store_admins','select=user_id&limit=1');if(!rows.length)throw Error('Usuário sem permissão administrativa.');$('login').hidden=true;$('app').hidden=false;await show('Visão geral');try{await installWhiskyArt()}catch(err){$('msg').textContent='Não foi possível atualizar a coleção de whiskies: '+err.message+' — recarregue o painel para tentar novamente.'}}
+async function authorize(){const rows=await get('store_admins','select=user_id&limit=1');if(!rows.length)throw Error('Usuário sem permissão administrativa.');$('login').hidden=true;$('app').hidden=false;$('msg').textContent='Sincronizando coleção de whiskies…';let result,error;try{result=await installWhiskyArt()}catch(err){error=err}await show('Visão geral');if(error)$('msg').textContent='Coleção de whiskies: '+error.message+' — tente em Produtos.';else if(result?.changed)$('msg').textContent='Novos sabores sincronizados. Preço inicial: '+money(result.price);}
 $('auth').onsubmit=async e=>{e.preventDefault();try{session=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:'admin@mercadinhorambo.com',password:$('password').value})});await authorize();$('password').value='';sessionStorage.setItem('rambo_admin_session',JSON.stringify(session))}catch(err){session=null;$('loginmsg').textContent=err.message}};
 $('logout').onclick=async()=>{try{await api('/auth/v1/logout',{method:'POST'})}catch{}sessionStorage.removeItem('rambo_admin_session');location.reload()};
 const images={jack:'https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png',redbull:'https://www.nicepng.com/png/detail/90-901410_product-image-red-bull-energy-drink-250ml-can.png',heineken:'https://static.extramercado.com.br/img/uploads/1/496/33346496.png?im=Resize%2Cwidth%3D200',johnnie:'https://imagevault.skulibrary.com/ColesLiquor/NoPrefix/e2520ee2b408c79be0916bdd062e372f1423c031/images/2400/id/CLG-8330596-1.jpg',ballantines:'https://cdn11.bigcommerce.com/s-q90i85/images/stencil/original/products/211/1762/ballantinesfinestbottleonly__80225.1776441793.png?c=2',chivas:'https://toppng.com/uploads/preview/svg-free-library-alcohol-vector-jameson-bottle-chivas-regal-12yo-200ml-11563510162ffyejjnjub.png'};
@@ -49,30 +49,46 @@ const specs={
 'Recompensas':['loyalty_rewards',[['name','Nome'],['description','Descrição'],['points_required','Pontos necessários','number'],['reward_type','Tipo: discount, product ou benefit'],['discount_value','Desconto','number'],['product_id','Código do produto'],['stock','Quantidade','number'],['active','Ativa','checkbox']]],
 'Loja':['store_settings',[['name','Nome'],['phone','WhatsApp'],['address','Endereço'],['hours','Horário'],['is_open','Aberta','checkbox'],['minimum_order','Pedido mínimo','number'],['delivery_fee','Taxa de entrega','number'],['logo_url','Logo URL'],['banner_url','Banner URL'],['pix_enabled','Aceita PIX','checkbox'],['card_enabled','Aceita cartão','checkbox'],['cash_enabled','Aceita dinheiro','checkbox'],['delivery_enabled','Entrega','checkbox'],['pickup_enabled','Retirada','checkbox']]]};
 
-let artworkInstalling=false;
-async function installWhiskyArt(){
- if(artworkInstalling||localStorage.getItem('centro_whisky_art_v2')==='done')return;
- artworkInstalling=true;
- try{
- const res=await fetch('/assets/whisky-artworks.json',{cache:'no-store'});if(!res.ok)throw Error('Artes indisponíveis');
- const pack=await res.json();if(pack.format!=='centro-whisky-art-v1'||pack.arts.length!==8)throw Error('Pacote inválido');
- const existing=await get('products','select=id,name,image&limit=1000');const defaults=new Map(seed.map(x=>[x.id,x.image]));let changed=0;
- for(const a of pack.arts){
- const old=existing.find(x=>x.id===a.id)||existing.find(x=>x.name.trim().toLowerCase()===a.name.trim().toLowerCase());
- if(old&&old.image&&old.image!==defaults.get(a.id))continue;
- const key='centro-whisky/colecao-v2/'+a.id+'.webp';
- const blob=await (await fetch(a.image)).blob();
- await api('/storage/v1/object/product-images/'+key,{method:'POST',body:blob,headers:{'Content-Type':'image/webp','x-upsert':'true'}});
- const image=URL+'/storage/v1/object/public/product-images/'+key;
- if(old){const saved=await save('products',{image},old.id);if(!saved?.length)throw Error('Não foi possível alterar '+a.name)}
- else{await api('/rest/v1/products?on_conflict=id',{method:'POST',body:JSON.stringify({id:a.id,name:a.name,sub:a.sub,price:0,category:'whisky',emoji:'🥃',image,stock:false,featured:false,alcohol:true,stock_quantity:null}),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}})}
- changed++;
- }
- localStorage.setItem('centro_whisky_art_v2','done');
- if(changed){$('msg').textContent='Coleção de whiskies atualizada automaticamente. Confira os preços dos novos sabores antes de disponibilizar.'}
- }finally{artworkInstalling=false}
+let artworkInstalling=null;
+let artworkChecked=false;
+async function installWhiskyArt(force=false){
+ if(artworkInstalling)return artworkInstalling;
+ if(artworkChecked&&!force)return {changed:0};
+ artworkInstalling=(async()=>{
+  const res=await fetch('/assets/whisky-artworks.json?v=3',{cache:'no-store'});
+  if(!res.ok)throw Error('Não foi possível carregar as artes.');
+  const pack=await res.json();
+  if(pack.format!=='centro-whisky-art-v1'||!Array.isArray(pack.arts)||pack.arts.length!==8)throw Error('Pacote inválido.');
+  const existing=await get('products','select=id,name,image,price,stock,stock_quantity,category&limit=1000');
+  const traditional=existing.find(x=>x.id==='jack')||existing.find(x=>/jack daniel/i.test(x.name)&&!/honey|apple|fire|blackberry|mel|maçã|canela|amora/i.test(x.name));
+  if(!traditional||!Number.isFinite(Number(traditional.price))||Number(traditional.price)<=0)throw Error('O Jack Daniel’s tradicional precisa ter um preço válido.');
+  const price=Number(traditional.price);
+  const flavors=new Set(['jack-honey','jack-apple','jack-fire','jack-blackberry']);
+  const defaults=new Map(seed.map(x=>[x.id,x.image]));let changed=0;const errors=[];
+  // Prioriza os quatro novos sabores; não depende do Storage nem de uma marca antiga no navegador.
+  for(const a of [...pack.arts].sort((a,b)=>Number(flavors.has(b.id))-Number(flavors.has(a.id)))){
+   try{
+    const isFlavor=flavors.has(a.id);
+    const old=existing.find(x=>x.id===a.id)||existing.find(x=>x.name.trim().toLowerCase()===a.name.trim().toLowerCase());
+    if(!isFlavor&&!old)continue;
+    if(!/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(a.image))throw Error('Arte inválida.');
+    if(old){
+     const patch={};
+     if(!old.image||old.image===defaults.get(a.id))patch.image=a.image;
+     if(isFlavor&&Number(old.price)<=0){patch.price=price;patch.stock=true;patch.featured=true;patch.category=traditional.category||'whisky';}
+     if(Object.keys(patch).length){const saved=await save('products',patch,old.id);if(!saved?.length)throw Error('Alteração não autorizada.');changed++}
+    }else{
+     const row={id:a.id,name:a.name,sub:a.sub,price,category:traditional.category||'whisky',emoji:'🥃',image:a.image,stock:true,featured:true,alcohol:true,stock_quantity:null};
+     await api('/rest/v1/products?on_conflict=id',{method:'POST',body:JSON.stringify(row),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}});
+     changed++;
+    }
+   }catch(err){errors.push(a.name+': '+err.message)}
+  }
+  if(errors.length)throw Error(errors.join(' | '));
+  artworkChecked=true;return {changed,price};
+ })();
+ try{return await artworkInstalling}finally{artworkInstalling=null}
 }
-
 let revision=0;
 async function show(name){const rev=++revision,p=$('panel');p.replaceChildren();$('msg').textContent='';node('h2',name,p);if(name==='Visão geral'){
  const filters=node('div',null,p);filters.className='product-toolbar';const period=node('select',null,filters);for(const [id,label] of [['today','Hoje'],['week','Últimos 7 dias'],['month','Este mês'],['year','Este ano'],['all','Todo o período']]){const opt=node('option',label,period);opt.value=id}period.value='month';const content=node('div',null,p);
@@ -110,20 +126,7 @@ if(name==='Venda balcão'){
 }
 const [table,fields]=specs[name];const rows=await get(table,'select=*&limit=500');if(rev!==revision)return;if(name==='Produtos'&&!rows.length){node('p','Nenhum produto cadastrado no banco. Importe os exemplos do catálogo para editar.',p);button(p,'Importar produtos do catálogo',async()=>{if(!confirm('Importar os produtos ilustrativos? Confira preços e disponibilidade antes de vender.'))return;await api('/rest/v1/products?on_conflict=id',{method:'POST',body:JSON.stringify(seed),headers:{Prefer:'resolution=ignore-duplicates,return=minimal'}});await show(name)});}if(name==='Produtos'){
  const imp=node('div',null,p);imp.className='product-toolbar';
- const fileInput=node('input',null,imp);fileInput.type='file';fileInput.accept='.json,application/json';fileInput.hidden=true;
- const importBtn=button(imp,'Importar artes e novos whiskies',()=>fileInput.click());importBtn.className='primary';
- fileInput.onchange=async()=>{const f=fileInput.files?.[0];if(!f)return;importBtn.disabled=true;let done=0;try{
- if(f.size>8000000)throw Error('Arquivo muito grande.');
- const data=JSON.parse(await f.text());const allowed=new Set(['jack','ballantines','chivas','johnnie','jack-honey','jack-apple','jack-fire','jack-blackberry']);
- if(data.format!=='centro-whisky-art-v1'||!Array.isArray(data.arts)||data.arts.length!==8||new Set(data.arts.map(a=>a.id)).size!==8||data.arts.some(a=>!allowed.has(a.id)||typeof a.name!=='string'||a.name.length>100||typeof a.sub!=='string'||a.sub.length>130||!/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(a.image)))throw Error('Pacote de artes inválido.');
- if(!confirm('Atualizar as fotos dos quatro whiskies e cadastrar os novos sabores como indisponíveis até definir preços?'))return;
- const existing=await get('products','select=id,name,image&limit=1000');
- for(const art of data.arts){const old=existing.find(x=>x.id===art.id)||existing.find(x=>x.name.trim().toLowerCase()===art.name.trim().toLowerCase());const blob=await (await fetch(art.image)).blob();if(blob.size>5242880)throw Error('Imagem muito grande.');
- const objectKey='centro-whisky/'+art.id+'-'+crypto.randomUUID()+'.webp';await api('/storage/v1/object/product-images/'+objectKey,{method:'POST',body:blob,headers:{'Content-Type':'image/webp'}});const image=URL+'/storage/v1/object/public/product-images/'+objectKey;
- const saved=old?await save('products',{image},old.id):await save('products',{id:art.id,name:art.name,sub:art.sub,price:0,category:'whisky',emoji:'🥃',image,stock:false,featured:false,alcohol:true,stock_quantity:null},null);
- if(!saved?.length)throw Error('Não foi possível salvar '+art.name);done++;$('msg').textContent=done+' de 8 artes importadas.';
- }await show(name);$('msg').textContent='8 artes importadas! Defina os preços e ative os novos sabores.';
- }catch(err){$('msg').textContent=done+' de 8 artes importadas. '+err.message+' Você pode repetir a importação sem duplicar os produtos.'}finally{importBtn.disabled=false;fileInput.value=''}};
+ const sync=button(imp,'Sincronizar novos Jack Daniel’s',async()=>{sync.disabled=true;try{const result=await installWhiskyArt(true);await show(name);$('msg').textContent=result.changed?'Coleção atualizada. Preço inicial: '+money(result.price):'Coleção já sincronizada.'}finally{sync.disabled=false}});sync.className='primary';
 }
 const form=node('form',null,p),inputs={};form.className='edit-form';let selected=null;for(const [k,l,t='text'] of fields){const label=node('label',l,form),i=node((k==='category'&&name==='Produtos')||k==='category_id'||k==='discount_type'||k==='reward_type'?'select':'input',null,label);if(i.tagName==='SELECT'){const options=(k==='category'||k==='category_id')?[...(k==='category_id'?[{id:'',name:'Todas as categorias'}]:[]),...await get('categories','select=id,name&order=sort_order')]:k==='discount_type'?[{id:'percent',name:'Porcentagem'},{id:'fixed',name:'Valor em reais'}]:[{id:'discount',name:'Desconto'},{id:'product',name:'Produto'},{id:'benefit',name:'Benefício'}];for(const o of options){const opt=node('option',o.name,i);opt.value=o.id}}else i.type=t;if(t==='number'){i.step='any';i.min='0'}inputs[k]=i}const singleton=['Loja','Fidelidade'].includes(name);const load=o=>{selected=o||null;for(const [k,,t] of fields){const v=o?.[k];if(t==='checkbox')inputs[k].checked=v??(['active','stock'].includes(k));else inputs[k].value=t==='datetime-local'&&v?new Date(new Date(v).getTime()-new Date(v).getTimezoneOffset()*60000).toISOString().slice(0,16):v??''}if(inputs.id)inputs.id.disabled=!!o;if(name==='Produtos'){form.hidden=false;if(file)file.value='';if(!o&&inputs.category.options.length)inputs.category.selectedIndex=0}};
 let file;if(name==='Produtos'){const label=node('label','Foto do celular',form);file=node('input',null,label);file.type='file';file.accept='image/jpeg,image/png,image/webp'}
@@ -138,7 +141,7 @@ if(name==='Produtos'){
  const add=button(toolbar,'＋ Novo produto',()=>{load(null);form.scrollIntoView({behavior:'smooth'})});add.className='primary';
  p.insertBefore(toolbar,form);
  const count=node('p','',p),list=node('div',null,p);list.className='product-list';
- const draw=()=>{list.replaceChildren();const q=search.value.toLocaleLowerCase('pt-BR').trim();const filtered=rows.filter(o=>String(o.name).toLocaleLowerCase('pt-BR').includes(q)&&(!categoryFilter.value||o.category===categoryFilter.value)&&(filter.value==='all'||(filter.value==='yes'&&o.stock)||(filter.value==='no'&&!o.stock)||(filter.value==='promo'&&o.promotional_price!=null))).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));count.textContent=filtered.length+' produtos encontrados';for(const o of filtered){const card=node('article',null,list);card.className='quick-card';const head=node('div',null,card);head.className='quick-head';if(/^https:\/\//i.test(o.image||'')){const img=node('img',null,head);img.src=o.image;img.alt='';img.loading='lazy'}else{const emoji=node('span',o.emoji||'🛍️',head);emoji.className='quick-emoji'}const title=node('div',null,head);node('strong',o.name,title);node('small',o.sub||o.category||'',title);const status=button(card,o.stock?'● Disponível':'● Indisponível',async()=>{if(!o.stock&&Number(o.price)<=0)throw Error('Defina um preço de venda antes de disponibilizar.');status.disabled=true;try{const result=await save('products',{stock:!o.stock},o.id);if(!result?.length)throw Error('Alteração não autorizada.');o.stock=result[0].stock;draw();$('msg').textContent='Disponibilidade atualizada.'}finally{status.disabled=false}});status.className=o.stock?'stock-on':'stock-off';const fields=node('div',null,card);fields.className='quick-fields';const field=(label,value)=>{const l=node('label',label,fields),i=node('input',null,l);i.type='number';i.min='0';i.step='.01';i.value=value??'';return i};const price=field('Preço (R$)',o.price),promo=field('Promoção (R$)',o.promotional_price),qty=field('Estoque',o.stock_quantity);qty.step='1';const actions=node('div',null,card);actions.className='quick-actions';const saveBtn=button(actions,'Salvar valores',async()=>{if(!price.value||!price.checkValidity()||!promo.checkValidity()||!qty.checkValidity()||(promo.value!==''&&Number(promo.value)>Number(price.value)))throw Error('Confira preço, promoção e estoque.');saveBtn.disabled=true;try{const result=await save('products',{price:Number(price.value),promotional_price:promo.value===''?null:Number(promo.value),stock_quantity:qty.value===''?null:Number(qty.value)},o.id);if(!result?.length)throw Error('Alteração não autorizada.');Object.assign(o,result[0]);draw();$('msg').textContent='Valores salvos.'}finally{saveBtn.disabled=false}});saveBtn.className='primary';button(actions,'Editar detalhes',()=>{load(o);form.scrollIntoView({behavior:'smooth'})})}if(!filtered.length)node('p','Nenhum produto encontrado.',list)};
+ const draw=()=>{list.replaceChildren();const q=search.value.toLocaleLowerCase('pt-BR').trim();const filtered=rows.filter(o=>String(o.name).toLocaleLowerCase('pt-BR').includes(q)&&(!categoryFilter.value||o.category===categoryFilter.value)&&(filter.value==='all'||(filter.value==='yes'&&o.stock)||(filter.value==='no'&&!o.stock)||(filter.value==='promo'&&o.promotional_price!=null))).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));count.textContent=filtered.length+' produtos encontrados';for(const o of filtered){const card=node('article',null,list);card.className='quick-card';const head=node('div',null,card);head.className='quick-head';if(/^(https:\/\/|data:image\/webp;base64,)/i.test(o.image||'')){const img=node('img',null,head);img.src=o.image;img.alt='';img.loading='lazy'}else{const emoji=node('span',o.emoji||'🛍️',head);emoji.className='quick-emoji'}const title=node('div',null,head);node('strong',o.name,title);node('small',o.sub||o.category||'',title);const status=button(card,o.stock?'● Disponível':'● Indisponível',async()=>{if(!o.stock&&Number(o.price)<=0)throw Error('Defina um preço de venda antes de disponibilizar.');status.disabled=true;try{const result=await save('products',{stock:!o.stock},o.id);if(!result?.length)throw Error('Alteração não autorizada.');o.stock=result[0].stock;draw();$('msg').textContent='Disponibilidade atualizada.'}finally{status.disabled=false}});status.className=o.stock?'stock-on':'stock-off';const fields=node('div',null,card);fields.className='quick-fields';const field=(label,value)=>{const l=node('label',label,fields),i=node('input',null,l);i.type='number';i.min='0';i.step='.01';i.value=value??'';return i};const price=field('Preço (R$)',o.price),promo=field('Promoção (R$)',o.promotional_price),qty=field('Estoque',o.stock_quantity);qty.step='1';const actions=node('div',null,card);actions.className='quick-actions';const saveBtn=button(actions,'Salvar valores',async()=>{if(!price.value||!price.checkValidity()||!promo.checkValidity()||!qty.checkValidity()||(promo.value!==''&&Number(promo.value)>Number(price.value)))throw Error('Confira preço, promoção e estoque.');saveBtn.disabled=true;try{const result=await save('products',{price:Number(price.value),promotional_price:promo.value===''?null:Number(promo.value),stock_quantity:qty.value===''?null:Number(qty.value)},o.id);if(!result?.length)throw Error('Alteração não autorizada.');Object.assign(o,result[0]);draw();$('msg').textContent='Valores salvos.'}finally{saveBtn.disabled=false}});saveBtn.className='primary';button(actions,'Editar detalhes',()=>{load(o);form.scrollIntoView({behavior:'smooth'})})}if(!filtered.length)node('p','Nenhum produto encontrado.',list)};
  search.oninput=draw;filter.onchange=draw;categoryFilter.onchange=draw;draw();
 }else if(!singleton)for(const o of rows){const d=node('div',null,p);d.className='entry';node('span',(o.name||o.code||o.description||o.id)+(o.price!=null?' • '+money(o.price):''),d);button(d,'Editar',()=>{load(o);form.scrollIntoView({behavior:'smooth'})})}
 if(name==='Fidelidade')node('small','Pontos são calculados nas compras pagas e concluídas. Resgates assistidos pelo administrador. Expiração automática ainda não disponível.',p)}
