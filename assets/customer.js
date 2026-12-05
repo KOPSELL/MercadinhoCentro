@@ -1,7 +1,7 @@
 const BASE='https://avjulpzajxahqdasyusn.supabase.co',KEY='sb_publishable_EoFhvANP2638GkBXzipFOQ_KKu3D5HU',SK='centro_customer_session_v1';
 const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),date=n=>new Date(n).toLocaleString('pt-BR');let session=null,data=null,signup=false,pending=null,current='Perfil';
 const labels={pending:'Aguardando confirmação',confirmed:'Confirmado',preparing:'Em preparação',delivery:'Saiu para entrega',completed:'Concluído',cancelled:'Cancelado',reserved:'Reservado',used:'Utilizado',paid:'Pago',refunded:'Estornado'};
-function phone(v){let d=String(v).replace(/\D/g,'');if([10,11].includes(d.length))d='55'+d;if(!/^55[1-9][0-9]9[0-9]{8}$/.test(d))throw Error('Informe seu celular com DDD.');return d+'@conta.mercadinhorambo.invalid'}
+function phone(v){let d=String(v).replace(/\D/g,'');if([10,11].includes(d.length))d='55'+d;if(!/^55[1-9][0-9]9[0-9]{8}$/.test(d))throw Error('Informe seu celular com DDD.');return d+'@clientes.kopcode.com.br'}
 async function api(path,body,token){const r=await fetch(BASE+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.msg||d.message||d.error_description||'Não foi possível concluir a solicitação.');return d}
 function store(s){session=s;localStorage.setItem(SK,JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+s.expires_in}));}
 async function rpc(name,body={}){return api('/rest/v1/rpc/'+name,body,session.access_token)}
