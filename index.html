@@ -9,7 +9,7 @@
 <title>Mercadinho do Centro | Peça pelo celular</title>
 <link rel="icon" href="assets/icone-mercadinho.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/loja.css">
-<script defer src="assets/loja.js"></script>
+<script defer src="assets/loja.js?v=5"></script>
 </head>
 <body>
 <div id="homeScreen">
@@ -31,18 +31,18 @@
     </div>
   </header>
   <main class="shell home" id="inicio">
-    <section class="hero" aria-label="Destaque de whisky">
+    <section class="hero" id="catalogHero" aria-label="Destaque do catálogo" hidden>
       <span class="hero-glow"></span><span class="mist one"></span><span class="mist two"></span>
-      <div class="hero-copy"><div class="hero-eyebrow">SELEÇÃO ESPECIAL • 18+</div><h1>WHISKY<br>PREMIUM</h1><p>Os melhores rótulos para o seu momento.</p><button class="gold-btn" data-do="category" data-id="whisky">Confira <span aria-hidden="true">→</span></button></div>
-      <div class="hero-bottle-wrap"><img src="https://www.pngkey.com/png/detail/78-786207_jack-daniels-old-no-7-tennessee-whiskey.png" alt="" decoding="async"></div><span class="ice one"></span><span class="ice two"></span>
+      <div class="hero-copy"><div class="hero-eyebrow" id="heroEyebrow">DESTAQUE</div><h1 id="heroTitle"></h1><p id="heroSub"></p><button class="gold-btn" id="heroButton" data-do="product">Confira <span aria-hidden="true">→</span></button></div>
+      <div class="hero-bottle-wrap"><img id="heroImage" alt="" decoding="async"></div><span class="ice one"></span><span class="ice two"></span>
     </section>
     <div class="dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
     <div class="categories" id="categories" aria-label="Escolha uma categoria"></div>
     <section aria-labelledby="bestTitle"><div class="section-head"><h2 id="bestTitle"><span class="gold">★</span> Mais vendidos</h2><button data-do="view-all">Ver todos →</button></div><div class="product-row" id="bestRow"></div></section>
-    <section aria-labelledby="catalogTitle" id="catalogSection"><div class="section-head"><div><h2 id="catalogTitle">Todos os produtos</h2><small class="muted" id="catalogMeta">Produtos demonstrativos</small></div><button data-do="view-all">Ver tudo →</button></div><div class="catalog-grid" id="catalogGrid"></div></section>
-    <p class="notice">Catálogo de demonstração: produtos, preços, fotos e estoque são exemplos. A loja confirma disponibilidade, valores e entrega pelo WhatsApp. A venda de bebidas alcoólicas requer verificação de maioridade.</p>
+    <section aria-labelledby="catalogTitle" id="catalogSection"><div class="section-head"><div><h2 id="catalogTitle">Todos os produtos</h2><small class="muted" id="catalogMeta">Carregando catálogo…</small></div><button data-do="view-all">Ver tudo →</button></div><div class="catalog-grid" id="catalogGrid"></div></section>
+    <p class="notice">A loja confirma disponibilidade, valores e entrega pelo WhatsApp. A venda de bebidas alcoólicas requer verificação de maioridade.</p>
   </main>
-  <footer class="shell info-footer"><span>© Mercadinho do Centro • Catálogo demonstrativo</span><button id="editorOpen" data-do="editor">⚙ Editar catálogo (demo)</button></footer>
+  <footer class="shell info-footer"><span>© Mercadinho do Centro • Catálogo online</span></footer>
 </div>
 
 <!-- Página de detalhes: experiência imersiva -->
@@ -55,7 +55,7 @@
     <div class="detail-tag">★ Selecionado para sua sacola</div>
     <div class="detail-price-row"><span class="detail-price" id="detailPrice">R$ 0,00</span><div class="qty"><button data-do="detail-minus" aria-label="Diminuir quantidade">−</button><span id="detailQty">1</span><button data-do="detail-plus" aria-label="Aumentar quantidade">＋</button></div></div>
     <p id="detailDescription"></p>
-    <div class="benefit-row"><div class="benefit"><b>🛵</b><span>Entrega<br>sob consulta</span></div><div class="benefit"><b>✓</b><span>Produto<br>ilustrativo</span></div><div class="benefit"><b>❄</b><span>Bebidas<br>e gelo</span></div></div>
+    <div class="benefit-row"><div class="benefit"><b>🛵</b><span>Entrega<br>sob consulta</span></div><div class="benefit"><b>✓</b><span>Produto<br>da loja</span></div><div class="benefit"><b>❄</b><span>Bebidas<br>e gelo</span></div></div>
     <div class="section-head"><h2>Você também pode gostar</h2></div>
     <div class="recommend-row" id="relatedProducts"></div>
   </div>
@@ -119,28 +119,7 @@
 <button class="sticky-bag" id="stickyBag" data-do="openbag" hidden aria-label="Ver sacola"><span class="bag-pict">🛒<b id="stickyCount">0</b></span><span>Ver sacola</span><span id="stickyTotal">R$ 0,00</span><span class="arrow">➜</span></button>
 
 <!-- Menu -->
-<div class="overlay-shade" id="menuDialog" hidden><div class="dialog"><h2>Mercadinho <span class="gold">do Centro</span></h2><p>Catálogo, sacola e personalização da loja.</p><button class="gold-btn" data-do="menu-products">🛍️ Ver produtos</button><button class="secondary" data-do="menu-editor">⚙ Editar catálogo (demo)</button><button class="secondary" data-do="close-menu">Fechar</button></div></div>
-
-<!-- Edição local demonstrativa -->
-<div class="overlay-shade" id="adminDialog" hidden><div class="dialog"><h2>Editar <span class="gold">catálogo</span></h2><p>Este editor é demonstrativo: mudanças aparecem somente neste navegador. Não possui login, banco de dados ou sincronização entre celulares.</p><label class="field"><span>WhatsApp da loja (com DDD)</span><input id="shopPhone" type="tel" placeholder="(54) 99999-9999"></label><label class="field"><span>Endereço (opcional)</span><input id="shopAddress" maxlength="170" placeholder="Rua, número, cidade"></label><label class="field"><span>Horário de funcionamento (opcional)</span><input id="shopHours" maxlength="120" placeholder="Ex.: segunda a sábado"></label><button class="gold-btn" type="button" id="editorSaveStore">Salvar dados da loja</button>
-  <h3 style="margin:22px 0 6px">Produtos</h3><div class="editor-rows" id="editorItems"></div><button type="button" class="secondary" data-do="new-product">＋ Novo produto</button>
-  <form id="productEditor" class="admin-form">
-    <label class="field wide"><span>Nome do produto *</span><input required id="editName" maxlength="100"></label>
-    <label class="field wide"><span>Descrição / volume</span><input id="editSub" maxlength="130"></label>
-    <label class="field"><span>Preço (R$) *</span><input required type="number" min="0" step=".01" id="editPrice"></label>
-    <label class="field"><span>Categoria</span><select id="editCategory"></select></label>
-    <label class="field wide"><span>URL de foto (opcional)</span><input id="editPhotoUrl" placeholder="https://..."></label>
-    <label class="field wide"><span>Ou envie uma foto do celular (até 5 MB)</span><input id="editPhoto" type="file" accept="image/jpeg,image/webp,image/png"></label>
-    <label class="field wide"><span><input type="checkbox" id="editStock" checked> Disponível</span></label>
-    <label class="field wide"><span><input type="checkbox" id="editFeatured"> Em destaque</span></label>
-    <label class="field wide"><span><input type="checkbox" id="editAlcohol"> Bebida alcoólica (18+)</span></label>
-    <button class="gold-btn wide" type="submit">Salvar produto</button>
-    <button class="secondary wide" type="button" data-do="delete-product">Excluir item selecionado</button>
-  </form>
-  <button class="secondary" type="button" id="backupOut">↓ Exportar backup JSON</button>
-  <label class="secondary" style="display:block;text-align:center;cursor:pointer" for="backupIn">↑ Importar backup JSON</label><input id="backupIn" type="file" accept=".json,application/json" hidden>
-  <button class="secondary" data-do="reset-demo">Restaurar demonstração</button><button class="secondary" data-do="close-admin">Fechar editor</button>
-</div></div>
+<div class="overlay-shade" id="menuDialog" hidden><div class="dialog"><h2>Mercadinho <span class="gold">do Centro</span></h2><p>Catálogo e sacola de compras.</p><button class="gold-btn" data-do="menu-products">🛍️ Ver produtos</button><button class="secondary" data-do="close-menu">Fechar</button></div></div>
 
 <!-- Confirmação de idade para itens alcoólicos -->
 <div class="overlay-shade" id="ageDialog" hidden><div class="dialog"><div class="age-mark">18+</div><h2>Confirmação de idade</h2><p>Este catálogo inclui bebidas alcoólicas. Você confirma que tem 18 anos ou mais? A confirmação visual não substitui a verificação legal de idade na venda e entrega.</p><button class="gold-btn" data-do="age-yes">Sim, tenho 18 anos ou mais</button><button class="secondary" data-do="age-no">Não, ver apenas itens sem álcool</button><button class="secondary" data-do="close-age">Voltar</button></div></div>
