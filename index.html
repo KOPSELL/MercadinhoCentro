@@ -9,7 +9,7 @@
 <title>Mercadinho e Conveniência do Centro | Peça pelo celular</title>
 <link rel="icon" href="assets/icone-mercadinho.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/loja.css">
-<script defer src="assets/loja.js?v=7"></script>
+<script defer src="assets/loja.js?v=8"></script>
 </head>
 <body>
 <div id="homeScreen">
@@ -26,7 +26,7 @@
         <button class="delivery-address" data-do="address"><span class="pin">📍</span><span><b>Entregar em:</b><small id="addressShort">Informe seu endereço no pedido</small></span><span class="chev">⌄</span></button>
         <button class="delivery-chip" data-do="openbag"><span class="scooter">🛵</span><span><span id="deliveryChipText">Entrega</span><br>ou retirada</span></button>
       </div>
-      <div class="search-row"><label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="O que você está procurando?" aria-label="Buscar produtos"></label></div>
+      <a id="accountLink" href="/conta/" style="display:block;margin:8px 0;padding:11px 14px;border:1px solid #705725;border-radius:12px;color:#f5cf73;text-decoration:none;font-weight:700">👤 Minha conta • Pedidos, pontos e cupons</a><div class="search-row"><label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="O que você está procurando?" aria-label="Buscar produtos"></label></div>
       <nav class="menu-nav" id="menuNav" aria-label="Categorias rápidas"></nav>
     </div>
   </header>
@@ -89,7 +89,7 @@
       </div>
       <label class="field" id="changeField" hidden><span>Precisa de troco para quanto?</span><input id="changeFor" inputmode="decimal" maxlength="25" placeholder="Ex.: 100,00"></label>
     </div>
-    <div class="bag-box" id="checkoutDetails" hidden>
+    <p id="accountCheckout" style="padding:12px;color:#f5cf73">Entre em <a href="/conta/" style="color:inherit">Minha conta</a> para acompanhar pedidos e pontos.</p><div class="bag-box" id="checkoutDetails" hidden>
       <h3><span class="gold">📍</span> Dados do pedido</h3>
       <div class="form-grid">
         <label class="field wide"><span>Seu nome *</span><input id="customerName" required maxlength="90" autocomplete="name" placeholder="Nome de quem vai receber"></label>
